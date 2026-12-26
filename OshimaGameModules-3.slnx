@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../FunGame.Core/src/FunGame.Core.csproj" />
+  <Project Path="OshimaGameModules-v3.csproj" />
+</Solution>
