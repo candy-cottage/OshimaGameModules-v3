@@ -1,6 +1,6 @@
 using Milimoe.OshimaGameModules.Effects.OpenEffects;
 
-namespace Milimoe.FunGameTesting.Others
+namespace Milimoe.OshimaGameModules.Others
 {
     /// <summary>
     /// 回合奖励特效池（模组公共区域）

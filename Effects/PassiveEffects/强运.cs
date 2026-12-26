@@ -3,7 +3,7 @@ using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
 using FunGame.Core.Model.EffectContext;
 using Milimoe.OshimaGameModules.Effects.OpenEffects;
-using Milimoe.FunGameTesting.Others;
+using Milimoe.OshimaGameModules.Others;
 
 namespace Milimoe.OshimaGameModules.Effects.PassiveEffects
 {
