@@ -1,5 +1,6 @@
 ﻿using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
+using Milimoe.OshimaGameModules.Balance;
 
 namespace Milimoe.OshimaGameModules.Characters
 {
@@ -24,6 +25,7 @@ namespace Milimoe.OshimaGameModules.Characters
             InitialSPD = 300;
             InitialHR = 4;
             InitialMR = 2;
+            CharacterNumbers.Apply(this);
         }
     }
 }

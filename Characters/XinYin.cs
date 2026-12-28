@@ -1,5 +1,6 @@
 ﻿using FunGame.Core.Entity;
 using FunGame.Core.Library.Constant;
+using Milimoe.OshimaGameModules.Balance;
 
 namespace Milimoe.OshimaGameModules.Characters
 {
@@ -12,6 +13,7 @@ namespace Milimoe.OshimaGameModules.Characters
             FirstName = "XinYin";
             NickName = "心音";
             PrimaryAttribute = PrimaryAttribute.AGI;
+            // Oshima 基线（代码默认值）；TRPG 档由数值表覆盖
             InitialATK = 22;
             InitialHP = 85;
             InitialMP = 60;
@@ -24,7 +26,7 @@ namespace Milimoe.OshimaGameModules.Characters
             InitialSPD = 300;
             InitialHR = 4;
             InitialMR = 2;
-
+            CharacterNumbers.Apply(this);
         }
     }
 }
