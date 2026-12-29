@@ -54,7 +54,9 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
                 // 属性 ↔ 资源、等级 → 资源
                 STRtoHPFactor = 2,
                 INTtoMPFactor = 2,
-                STRtoDEFFactor = 0.5,
+                // TRPG 不使用物理护甲 / 魔法抗性：STR→DEF 置 0 使 DEF=0、PDR 基数为 0；
+                // 减伤改由 Core 的固定减伤 FPDR / FMDR 承担（伤害 = Max(0, 期望伤害 - 对应固定减伤)）
+                STRtoDEFFactor = 0,
                 LevelToHPFactor = 2,
                 HPGrowthFactor = 0.25,
                 LevelToMPFactor = 1,
@@ -62,9 +64,8 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
                 LevelToATKFactor = 1,
                 ATKGrowthFactor = 0,
 
-                // 减免、速度与初始护甲
-                DEFReductionFactor = 12,
-                InitialDEF = 2,
+                // 初始护甲置 0（不使用护甲）；速度参数
+                InitialDEF = 0,
                 SPDUpperLimit = 60,
                 AGItoSPDMultiplier = 1,
 
@@ -109,33 +110,36 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
         /// 角色面板数值表（key 为角色 Id）。
         /// <para/>心音 = 可行性文档 §4 验收基线；其余 17 名角色为首版换算
         /// （属性 ≈ Oshima ÷ 2 且初始封顶 12、成长封顶 1.0；HP/MP ≈ ÷ 4.5；ATK ≈ ÷ 2；
-        /// 初始 SPD 统一 20、HR 0、MR 1），待策划按"属性二位数、HP 30–130、MP 18–62、ATK 21–43"口径校平定稿。
+        /// 初始 SPD 统一 20、HR 0、MR 1、基础物理减伤取原 Lv1 DEF 取整、基础魔法减伤暂为 0），
+        /// 待策划按"属性二位数、HP 30–130、MP 18–62、ATK 21–43"口径校平定稿。
+        /// 表中 fpdr / fmdr 是**基础减伤**（不随等级成长）；力量/智力带来的成长另由隐藏被动
+        /// <see cref="TrpgPanelPassive"/> 动态叠加（FPDR += floor(STR×0.2)，FMDR += floor(INT×0.1)）。
         /// </summary>
         private static NumericBook BuildNumbers()
         {
             NumericBook book = new();
 
-            // 心音（Id 2）：可行性文档 §4 验收基线（Lv1 HP30/MP18/ATK21/DEF4.5/SPD29；Lv12 HP129/MP62/ATK43/SPD40）
-            AddCharacter(book, 2, hp: 20, mp: 12, atk: 12, str: 5, strGrowth: 1, agi: 9, agiGrowth: 1, intel: 3, intGrowth: 0);
+            // 心音（Id 2）：可行性文档 §4 验收基线（Lv1 HP30/MP18/ATK21/物减5/魔减0/SPD29；Lv12 HP129/MP62/ATK43/SPD40）
+            AddCharacter(book, 2, hp: 20, mp: 12, atk: 12, str: 5, strGrowth: 1, agi: 9, agiGrowth: 1, intel: 3, intGrowth: 0, fpdr: 5);
 
-            // 其余可玩角色（首版换算，待平衡）
-            AddCharacter(book, 1, hp: 19, mp: 4, atk: 13, str: 12, strGrowth: 1, agi: 0, agiGrowth: 0, intel: 0, intGrowth: 0);
-            AddCharacter(book, 3, hp: 23, mp: 12, atk: 12, str: 6, strGrowth: 0.9, agi: 5, agiGrowth: 0.3, intel: 5, intGrowth: 0.4);
-            AddCharacter(book, 4, hp: 26, mp: 18, atk: 9, str: 3, strGrowth: 0.3, agi: 4, agiGrowth: 0.4, intel: 9, intGrowth: 0.9);
-            AddCharacter(book, 5, hp: 17, mp: 20, atk: 8, str: 0, strGrowth: 0, agi: 0, agiGrowth: 0, intel: 12, intGrowth: 1);
-            AddCharacter(book, 6, hp: 27, mp: 4, atk: 11, str: 4, strGrowth: 0.5, agi: 11, agiGrowth: 0.9, intel: 1, intGrowth: 0.1);
-            AddCharacter(book, 7, hp: 21, mp: 8, atk: 10, str: 4, strGrowth: 0.2, agi: 8, agiGrowth: 1, intel: 4, intGrowth: 0.2);
-            AddCharacter(book, 8, hp: 24, mp: 18, atk: 13, str: 3, strGrowth: 0.3, agi: 2, agiGrowth: 0.3, intel: 10, intGrowth: 1);
-            AddCharacter(book, 9, hp: 22, mp: 10, atk: 9, str: 0, strGrowth: 0, agi: 8, agiGrowth: 0.8, intel: 8, intGrowth: 0.8);
-            AddCharacter(book, 10, hp: 21, mp: 6, atk: 14, str: 11, strGrowth: 1, agi: 2, agiGrowth: 0.3, intel: 2, intGrowth: 0.3);
-            AddCharacter(book, 11, hp: 14, mp: 5, atk: 11, str: 5, strGrowth: 0.5, agi: 10, agiGrowth: 1, intel: 0, intGrowth: 0);
-            AddCharacter(book, 12, hp: 20, mp: 9, atk: 10, str: 7, strGrowth: 0.8, agi: 7, agiGrowth: 0.6, intel: 2, intGrowth: 0.2);
-            AddCharacter(book, 13, hp: 23, mp: 14, atk: 10, str: 4, strGrowth: 0.4, agi: 7, agiGrowth: 0.8, intel: 5, intGrowth: 0.4);
-            AddCharacter(book, 14, hp: 20, mp: 17, atk: 10, str: 5, strGrowth: 0.5, agi: 5, agiGrowth: 0.3, intel: 6, intGrowth: 0.8);
-            AddCharacter(book, 15, hp: 21, mp: 12, atk: 13, str: 8, strGrowth: 0.7, agi: 4, agiGrowth: 0.5, intel: 4, intGrowth: 0.3);
-            AddCharacter(book, 16, hp: 22, mp: 9, atk: 14, str: 7, strGrowth: 0.9, agi: 6, agiGrowth: 0.6, intel: 2, intGrowth: 0.1);
-            AddCharacter(book, 17, hp: 22, mp: 10, atk: 11, str: 6, strGrowth: 0.4, agi: 8, agiGrowth: 1, intel: 2, intGrowth: 0.2);
-            AddCharacter(book, 18, hp: 18, mp: 16, atk: 12, str: 3, strGrowth: 0.3, agi: 6, agiGrowth: 0.6, intel: 7, intGrowth: 0.7);
+            // 其余可玩角色（首版换算，待平衡；fpdr 取旧 TRPG 面板 Lv1 DEF = 2 + STR×0.5 的四舍五入值）
+            AddCharacter(book, 1, hp: 19, mp: 4, atk: 13, str: 12, strGrowth: 1, agi: 0, agiGrowth: 0, intel: 0, intGrowth: 0, fpdr: 8);
+            AddCharacter(book, 3, hp: 23, mp: 12, atk: 12, str: 6, strGrowth: 0.9, agi: 5, agiGrowth: 0.3, intel: 5, intGrowth: 0.4, fpdr: 5);
+            AddCharacter(book, 4, hp: 26, mp: 18, atk: 9, str: 3, strGrowth: 0.3, agi: 4, agiGrowth: 0.4, intel: 9, intGrowth: 0.9, fpdr: 4);
+            AddCharacter(book, 5, hp: 17, mp: 20, atk: 8, str: 0, strGrowth: 0, agi: 0, agiGrowth: 0, intel: 12, intGrowth: 1, fpdr: 2);
+            AddCharacter(book, 6, hp: 27, mp: 4, atk: 11, str: 4, strGrowth: 0.5, agi: 11, agiGrowth: 0.9, intel: 1, intGrowth: 0.1, fpdr: 4);
+            AddCharacter(book, 7, hp: 21, mp: 8, atk: 10, str: 4, strGrowth: 0.2, agi: 8, agiGrowth: 1, intel: 4, intGrowth: 0.2, fpdr: 4);
+            AddCharacter(book, 8, hp: 24, mp: 18, atk: 13, str: 3, strGrowth: 0.3, agi: 2, agiGrowth: 0.3, intel: 10, intGrowth: 1, fpdr: 4);
+            AddCharacter(book, 9, hp: 22, mp: 10, atk: 9, str: 0, strGrowth: 0, agi: 8, agiGrowth: 0.8, intel: 8, intGrowth: 0.8, fpdr: 2);
+            AddCharacter(book, 10, hp: 21, mp: 6, atk: 14, str: 11, strGrowth: 1, agi: 2, agiGrowth: 0.3, intel: 2, intGrowth: 0.3, fpdr: 8);
+            AddCharacter(book, 11, hp: 14, mp: 5, atk: 11, str: 5, strGrowth: 0.5, agi: 10, agiGrowth: 1, intel: 0, intGrowth: 0, fpdr: 5);
+            AddCharacter(book, 12, hp: 20, mp: 9, atk: 10, str: 7, strGrowth: 0.8, agi: 7, agiGrowth: 0.6, intel: 2, intGrowth: 0.2, fpdr: 6);
+            AddCharacter(book, 13, hp: 23, mp: 14, atk: 10, str: 4, strGrowth: 0.4, agi: 7, agiGrowth: 0.8, intel: 5, intGrowth: 0.4, fpdr: 4);
+            AddCharacter(book, 14, hp: 20, mp: 17, atk: 10, str: 5, strGrowth: 0.5, agi: 5, agiGrowth: 0.3, intel: 6, intGrowth: 0.8, fpdr: 5);
+            AddCharacter(book, 15, hp: 21, mp: 12, atk: 13, str: 8, strGrowth: 0.7, agi: 4, agiGrowth: 0.5, intel: 4, intGrowth: 0.3, fpdr: 6);
+            AddCharacter(book, 16, hp: 22, mp: 9, atk: 14, str: 7, strGrowth: 0.9, agi: 6, agiGrowth: 0.6, intel: 2, intGrowth: 0.1, fpdr: 6);
+            AddCharacter(book, 17, hp: 22, mp: 10, atk: 11, str: 6, strGrowth: 0.4, agi: 8, agiGrowth: 1, intel: 2, intGrowth: 0.2, fpdr: 5);
+            AddCharacter(book, 18, hp: 18, mp: 16, atk: 12, str: 3, strGrowth: 0.3, agi: 6, agiGrowth: 0.6, intel: 7, intGrowth: 0.7, fpdr: 4);
 
             return book;
         }
@@ -146,6 +150,7 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
             double str, double strGrowth,
             double agi, double agiGrowth,
             double intel, double intGrowth,
+            double fpdr, double fmdr = 0,
             double spd = 20, double hr = 0, double mr = 1)
         {
             book
@@ -160,7 +165,9 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
                 .Set(id, CharacterNumbers.INTGrowth, intGrowth)
                 .Set(id, CharacterNumbers.InitialSPD, spd)
                 .Set(id, CharacterNumbers.InitialHR, hr)
-                .Set(id, CharacterNumbers.InitialMR, mr);
+                .Set(id, CharacterNumbers.InitialMR, mr)
+                .Set(id, CharacterNumbers.FPDR, fpdr)
+                .Set(id, CharacterNumbers.FMDR, fmdr);
         }
     }
 }

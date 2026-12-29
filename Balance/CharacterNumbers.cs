@@ -1,4 +1,5 @@
 using FunGame.Core.Entity;
+using Milimoe.OshimaGameModules.Balance.Profiles.Trpg;
 
 namespace Milimoe.OshimaGameModules.Balance
 {
@@ -22,6 +23,8 @@ namespace Milimoe.OshimaGameModules.Balance
         public const string InitialSPD = "char.spd";
         public const string InitialHR = "char.hr";
         public const string InitialMR = "char.mr";
+        public const string FPDR = "char.fpdr";
+        public const string FMDR = "char.fmdr";
 
         private static readonly string[] RequiredKeys =
         [
@@ -29,7 +32,8 @@ namespace Milimoe.OshimaGameModules.Balance
             InitialSTR, STRGrowth,
             InitialAGI, AGIGrowth,
             InitialINT, INTGrowth,
-            InitialSPD, InitialHR, InitialMR
+            InitialSPD, InitialHR, InitialMR,
+            FPDR, FMDR
         ];
 
         public static void Apply(Character character)
@@ -56,6 +60,12 @@ namespace Milimoe.OshimaGameModules.Balance
             character.InitialSPD = book.Get(id, InitialSPD, character.InitialSPD);
             character.InitialHR = book.Get(id, InitialHR, character.InitialHR);
             character.InitialMR = book.Get(id, InitialMR, character.InitialMR);
+            // 基础固定减伤：来自角色面板，不随等级成长；成长部分（STR→FPDR、INT→FMDR）由隐藏被动动态结算
+            double baseFPDR = book.Get(id, FPDR, character.FPDR);
+            double baseFMDR = book.Get(id, FMDR, character.FMDR);
+            character.FPDR = baseFPDR;
+            character.FMDR = baseFMDR;
+            TrpgPanelPassive.Attach(character, baseFPDR, baseFMDR);
         }
 
         private static void EnsureComplete(NumericBook book, long id)
