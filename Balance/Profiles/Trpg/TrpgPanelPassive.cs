@@ -113,16 +113,16 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
             {
                 return;
             }
-            double nextFPDR = Math.Floor(Math.Max(0, character.STR) * 0.2);
-            double nextFMDR = Math.Floor(Math.Max(0, character.INT) * 0.1);
+            double nextFPDR = Math.Floor(character.STR * 0.2);
+            double nextFMDR = Math.Floor(character.INT * 0.1);
             if (nextFPDR != _appliedFPDR)
             {
-                character.FPDR = Math.Max(0, character.FPDR - _appliedFPDR + nextFPDR);
+                character.FPDR = character.FPDR - _appliedFPDR + nextFPDR;
                 _appliedFPDR = nextFPDR;
             }
             if (nextFMDR != _appliedFMDR)
             {
-                character.FMDR = Math.Max(0, character.FMDR - _appliedFMDR + nextFMDR);
+                character.FMDR = character.FMDR - _appliedFMDR + nextFMDR;
                 _appliedFMDR = nextFMDR;
             }
         }
@@ -138,12 +138,12 @@ namespace Milimoe.OshimaGameModules.Balance.Profiles.Trpg
             }
             if (_appliedFPDR != 0)
             {
-                character.FPDR = Math.Max(0, character.FPDR - _appliedFPDR);
+                character.FPDR = character.FPDR - _appliedFPDR;
                 _appliedFPDR = 0;
             }
             if (_appliedFMDR != 0)
             {
-                character.FMDR = Math.Max(0, character.FMDR - _appliedFMDR);
+                character.FMDR = character.FMDR - _appliedFMDR;
                 _appliedFMDR = 0;
             }
         }
